@@ -1,0 +1,758 @@
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arabic Google Trends Keyword Report — أسعار تذاكر الطيران</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0f1117; color: #e0e0e6; font-family: 'Inter', sans-serif; line-height: 1.6; }
+  .arabic { font-family: 'Noto Sans Arabic', 'Inter', sans-serif; direction: rtl; font-size: 1.15em; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 24px 20px; }
+
+  /* Header */
+  .header { background: linear-gradient(135deg, #1a1040 0%, #2d1b69 50%, #1a1040 100%); border-radius: 16px; padding: 40px 36px; margin-bottom: 24px; border: 1px solid #3a2d6e; }
+  .header h1 { font-size: 2em; font-weight: 800; background: linear-gradient(90deg, #a78bfa, #818cf8, #6366f1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 6px; }
+  .header .subtitle { color: #a0a0b0; font-size: 1em; margin-bottom: 16px; }
+  .header .date-badge { display: inline-block; background: #2a2545; color: #a78bfa; padding: 5px 14px; border-radius: 20px; font-size: 0.82em; font-weight: 600; border: 1px solid #3a2d6e; }
+  .header .focus-badge { display: inline-block; background: #1e293b; color: #38bdf8; padding: 5px 14px; border-radius: 20px; font-size: 0.82em; font-weight: 600; border: 1px solid #1e3a5f; margin-left: 8px; }
+  .header .note { color: #707080; font-size: 0.8em; margin-top: 12px; }
+
+  /* News Context Box */
+  .news-box { background: #1a1d2e; border-radius: 14px; padding: 24px 28px; margin-bottom: 24px; border: 1px solid #2a2d3e; border-left: 4px solid #f59e0b; }
+  .news-box h2 { font-size: 1.1em; font-weight: 700; color: #f59e0b; margin-bottom: 14px; }
+  .news-item { margin-bottom: 10px; font-size: 0.92em; color: #c0c0cc; }
+  .news-item strong { color: #e0e0f0; }
+
+  /* Stats Row */
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+  .stat-card { background: #1a1d2e; border-radius: 12px; padding: 20px 18px; text-align: center; border: 1px solid #2a2d3e; }
+  .stat-number { font-size: 2em; font-weight: 800; margin-bottom: 2px; }
+  .stat-number.red { color: #ef4444; }
+  .stat-number.blue { color: #818cf8; }
+  .stat-number.amber { color: #f59e0b; }
+  .stat-number.green { color: #34d399; }
+  .stat-label { font-size: 0.78em; color: #808090; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+
+  /* Executive Summary */
+  .exec-summary { background: linear-gradient(135deg, #1a1040, #1e2040); border-radius: 14px; padding: 24px 28px; margin-bottom: 24px; border: 1px solid #3a2d6e; }
+  .exec-summary h2 { font-size: 1.05em; font-weight: 700; color: #a78bfa; margin-bottom: 10px; }
+  .exec-summary p { font-size: 0.93em; color: #c0c0d0; }
+
+  /* Alerts */
+  .alert { border-radius: 12px; padding: 18px 22px; margin-bottom: 14px; }
+  .alert.red { background: #2a1015; border: 1px solid #7f1d1d; border-left: 4px solid #ef4444; }
+  .alert.red .alert-title { color: #ef4444; }
+  .alert.amber { background: #2a2010; border: 1px solid #78350f; border-left: 4px solid #f59e0b; }
+  .alert.amber .alert-title { color: #f59e0b; }
+  .alert-title { font-weight: 700; font-size: 0.95em; margin-bottom: 4px; }
+  .alert-body { font-size: 0.88em; color: #b0b0c0; }
+  .alerts-section { margin-bottom: 24px; }
+  .alerts-section h2 { font-size: 1.1em; font-weight: 700; color: #ef4444; margin-bottom: 14px; }
+
+  /* Keyword Cards */
+  .keywords-section h2 { font-size: 1.15em; font-weight: 700; color: #e0e0f0; margin-bottom: 16px; }
+  .keyword-card { background: #1a1d2e; border-radius: 12px; padding: 20px 22px; margin-bottom: 12px; border: 1px solid #2a2d3e; display: grid; grid-template-columns: 44px 1fr auto; gap: 16px; align-items: start; }
+  .keyword-card.write-now { border-left: 4px solid #ef4444; }
+  .keyword-card.audit { border-left: 4px solid #ef4444; }
+  .keyword-card.high { border-left: 4px solid #f59e0b; }
+  .keyword-card.medium { border-left: 4px solid #6b7280; }
+  .keyword-card.evergreen { border-left: 4px solid #4b5563; }
+
+  .rank { font-size: 1.5em; font-weight: 800; color: #4a4a5a; text-align: center; padding-top: 4px; }
+  .keyword-content { min-width: 0; }
+  .keyword-arabic { font-family: 'Noto Sans Arabic', sans-serif; direction: rtl; text-align: right; font-size: 1.2em; font-weight: 600; color: #e8e8f4; margin-bottom: 4px; line-height: 1.6; }
+  .keyword-translit { font-size: 0.82em; color: #707080; font-style: italic; margin-bottom: 6px; }
+  .keyword-note { font-size: 0.88em; color: #a0a0b4; margin-bottom: 10px; }
+  .keyword-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.72em; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  .badge.breakout { background: #7f1d1d; color: #fca5a5; }
+  .badge.high-growth { background: #78350f; color: #fcd34d; }
+  .badge.moderate { background: #1e3a2a; color: #6ee7b7; }
+  .badge.low { background: #1e293b; color: #93c5fd; }
+  .badge.crisis { background: #4c0519; color: #fda4af; }
+  .badge.flights { background: #0c4a3e; color: #5eead4; }
+  .badge.destination { background: #1e3a5f; color: #7dd3fc; }
+  .badge.hotel { background: #4a1d5e; color: #d8b4fe; }
+  .badge.visa { background: #3b0764; color: #c4b5fd; }
+  .badge.seasonal { background: #431407; color: #fdba74; }
+  .badge.product { background: #0e3a3a; color: #5eead4; }
+  .badge.news-derived { background: #312e81; color: #a5b4fc; }
+  .badge.category { background: #1f2937; color: #9ca3af; }
+  .priority { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.72em; font-weight: 700; }
+  .priority.write-now { background: #dc2626; color: #fff; }
+  .priority.audit { background: #b91c1c; color: #fee2e2; }
+  .priority.high-priority { background: #d97706; color: #fff; }
+  .priority.medium-priority { background: #4b5563; color: #e5e7eb; }
+  .priority.evergreen-priority { background: #374151; color: #d1d5db; }
+  .regions { font-size: 0.75em; color: #606070; margin-top: 6px; }
+
+  .keyword-right { text-align: right; white-space: nowrap; }
+
+  /* Clusters */
+  .clusters-section { margin-top: 32px; margin-bottom: 24px; }
+  .clusters-section h2 { font-size: 1.15em; font-weight: 700; color: #e0e0f0; margin-bottom: 16px; }
+  .clusters-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .cluster-card { background: #1a1d2e; border-radius: 12px; padding: 20px 22px; border: 1px solid #2a2d3e; }
+  .cluster-title { font-size: 1em; font-weight: 700; color: #a78bfa; margin-bottom: 6px; }
+  .cluster-desc { font-size: 0.85em; color: #a0a0b4; margin-bottom: 12px; }
+  .cluster-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cluster-tag { background: #252840; padding: 4px 10px; border-radius: 8px; font-size: 0.78em; color: #c0c0d6; border: 1px solid #353860; }
+  .cluster-tag .growth { color: #f59e0b; font-weight: 600; margin-left: 4px; }
+  .cluster-tag .arabic-tag { font-family: 'Noto Sans Arabic', sans-serif; direction: rtl; }
+
+  /* Interest Chart Summary */
+  .chart-section { background: #1a1d2e; border-radius: 14px; padding: 24px 28px; margin-bottom: 24px; border: 1px solid #2a2d3e; }
+  .chart-section h2 { font-size: 1.05em; font-weight: 700; color: #e0e0f0; margin-bottom: 14px; }
+  .chart-bar-container { display: flex; gap: 2px; align-items: flex-end; height: 80px; margin-bottom: 10px; }
+  .chart-bar { flex: 1; background: #818cf8; border-radius: 2px 2px 0 0; min-width: 2px; transition: background 0.2s; }
+  .chart-bar.war { background: #ef4444; }
+  .chart-bar:hover { background: #a78bfa; }
+  .chart-labels { display: flex; justify-content: space-between; font-size: 0.7em; color: #606070; }
+  .chart-note { font-size: 0.82em; color: #909098; margin-top: 10px; }
+
+  /* Region Section */
+  .region-section { background: #1a1d2e; border-radius: 14px; padding: 24px 28px; margin-bottom: 24px; border: 1px solid #2a2d3e; }
+  .region-section h2 { font-size: 1.05em; font-weight: 700; color: #e0e0f0; margin-bottom: 14px; }
+  .region-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .region-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-radius: 6px; background: #1e2130; font-size: 0.88em; }
+  .region-item .name { color: #c0c0d0; }
+  .region-item .value { color: #818cf8; font-weight: 600; }
+  .region-item.top { background: #252060; }
+
+  /* Footer */
+  .footer { text-align: center; padding: 24px 20px; color: #505060; font-size: 0.78em; border-top: 1px solid #2a2d3e; margin-top: 24px; }
+
+  @media (max-width: 768px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .clusters-grid { grid-template-columns: 1fr; }
+    .keyword-card { grid-template-columns: 36px 1fr; }
+    .keyword-right { display: none; }
+    .region-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1>Arabic Google Trends Keyword Report</h1>
+    <div class="subtitle">Wego Blog — Rising Arabic-language travel queries: <strong>أسعار تذاكر الطيران</strong> (Airline Ticket Prices) &amp; Long-Tail Variations</div>
+    <div>
+      <span class="date-badge">📅 7 April 2026</span>
+      <span class="focus-badge">🎯 Focus: أسعار تذاكر الطيران + Iran War Context</span>
+    </div>
+    <div class="note">Keywords shown in Arabic script with transliterations. Research covers Arabic-language queries worldwide (MENA + diaspora). Data source: Google Trends (past 90 days).</div>
+  </div>
+
+  <!-- NEWS CONTEXT BOX -->
+  <div class="news-box">
+    <h2>⚡ News Context Driving Search Demand</h2>
+    <div class="news-item"><strong>U.S.-Israel strikes on Iran (Feb 28)</strong> — Triggered massive airspace closures across Iran, Iraq, Kuwait, Syria. Gulf airports operating at 60% capacity. Middle East flights down 59% from pre-conflict levels.</div>
+    <div class="news-item"><strong>Jet fuel prices doubled</strong> — From $85-90/barrel pre-war to $150-200/barrel. Airlines adding fuel surcharges of 34%+ globally. Ticket prices up 560% on Asia-Europe routes.</div>
+    <div class="news-item"><strong>Emirates at 53% capacity, Qatar Airways at 57%</strong> — Qatar operating ~79 departures from Doha as of Apr 7 (was zero in early March). Severe seat scarcity driving price inflation.</div>
+    <div class="news-item"><strong>Egypt-Saudi corridor under intense demand</strong> — Cairo-Riyadh and Riyadh-Cairo are top breakout queries. Worker repatriation + Ramadan travel + conflict displacement driving Arabic search spikes.</div>
+    <div class="news-item"><strong>Port Sudan &amp; Khartoum emerging as breakout topics</strong> — Sudan conflict spillover creating evacuation/flight demand. Badr Airlines (+3,550%) and Yemen Airways (Breakout) surging.</div>
+  </div>
+
+  <!-- STATS ROW -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-number red">5</div>
+      <div class="stat-label">🔴 Write Now / Audit</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number blue">20</div>
+      <div class="stat-label">Total Arabic Keywords</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number amber">5</div>
+      <div class="stat-label">Thematic Clusters</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number green">12</div>
+      <div class="stat-label">News-Derived Discoveries</div>
+    </div>
+  </div>
+
+  <!-- EXECUTIVE SUMMARY -->
+  <div class="exec-summary">
+    <h2>📊 Executive Summary</h2>
+    <p>The U.S.-Iran war has created an unprecedented Arabic search demand spike for airfare-related queries. The core keyword <strong>أسعار تذاكر الطيران</strong> shows sustained daily interest since late March (14-17 index, up from near-zero in Feb-Mar), driven by airspace closures, seat scarcity, and fuel surcharges. The strongest demand corridors are <strong>Egypt ↔ Saudi Arabia</strong> (worker repatriation + Ramadan), <strong>Kuwait one-way flights</strong> (evacuation demand), and <strong>cheapest alternatives to Turkey &amp; Egypt</strong> (travelers seeking non-Gulf routes). Oman, Kuwait, and Egypt lead regional interest, with diaspora searches visible from UK, Germany, Spain, and Canada. Wego should prioritize war-contextualized Arabic airfare content targeting these breakout corridors immediately.</p>
+  </div>
+
+  <!-- INTEREST OVER TIME -->
+  <div class="chart-section">
+    <h2>📈 Interest Over Time — أسعار تذاكر الطيران (Past 90 Days)</h2>
+    <div class="chart-bar-container">
+      <div class="chart-bar" style="height:29%"></div>
+      <div class="chart-bar" style="height:1%"></div>
+      <div class="chart-bar" style="height:31%"></div>
+      <div class="chart-bar" style="height:1%"></div>
+      <div class="chart-bar" style="height:33%"></div>
+      <div class="chart-bar" style="height:1%"></div>
+      <div class="chart-bar" style="height:1%"></div>
+      <div class="chart-bar" style="height:33%"></div>
+      <div class="chart-bar" style="height:1%"></div>
+      <div class="chart-bar" style="height:46%"></div>
+      <div class="chart-bar" style="height:1%"></div>
+      <div class="chart-bar" style="height:1%"></div>
+      <div class="chart-bar" style="height:29%"></div>
+      <div class="chart-bar" style="height:42%"></div>
+      <div class="chart-bar" style="height:47%"></div>
+      <div class="chart-bar" style="height:1%"></div>
+      <div class="chart-bar" style="height:32%"></div>
+      <div class="chart-bar" style="height:42%"></div>
+      <div class="chart-bar" style="height:52%"></div>
+      <div class="chart-bar" style="height:1%"></div>
+      <div class="chart-bar" style="height:1%"></div>
+      <div class="chart-bar" style="height:1%"></div>
+      <div class="chart-bar" style="height:1%"></div>
+      <div class="chart-bar" style="height:1%"></div>
+      <div class="chart-bar" style="height:100%"></div><!-- Jan 31 spike -->
+      <div class="chart-bar" style="height:1%"></div>
+      <div class="chart-bar" style="height:31%"></div>
+      <div class="chart-bar" style="height:1%"></div>
+      <div class="chart-bar" style="height:1%"></div>
+      <div class="chart-bar" style="height:1%"></div>
+      <div class="chart-bar" style="height:1%"></div>
+      <div class="chart-bar" style="height:1%"></div>
+      <div class="chart-bar" style="height:1%"></div>
+      <div class="chart-bar" style="height:1%"></div>
+      <div class="chart-bar" style="height:1%"></div>
+      <div class="chart-bar" style="height:28%"></div>
+      <div class="chart-bar" style="height:1%"></div>
+      <div class="chart-bar" style="height:1%"></div>
+      <div class="chart-bar" style="height:1%"></div>
+      <div class="chart-bar" style="height:1%"></div>
+      <div class="chart-bar" style="height:1%"></div>
+      <div class="chart-bar" style="height:32%"></div>
+      <div class="chart-bar" style="height:1%"></div>
+      <div class="chart-bar" style="height:1%"></div>
+      <div class="chart-bar" style="height:1%"></div>
+      <div class="chart-bar" style="height:1%"></div>
+      <div class="chart-bar" style="height:1%"></div>
+      <div class="chart-bar" style="height:30%"></div>
+      <div class="chart-bar" style="height:1%"></div>
+      <div class="chart-bar" style="height:29%"></div><!-- Feb 26 -->
+      <div class="chart-bar war" style="height:1%"></div><!-- Feb 27 -->
+      <div class="chart-bar war" style="height:1%"></div><!-- Feb 28 WAR STARTS -->
+      <div class="chart-bar war" style="height:1%"></div>
+      <div class="chart-bar war" style="height:1%"></div>
+      <div class="chart-bar war" style="height:1%"></div>
+      <div class="chart-bar war" style="height:1%"></div>
+      <div class="chart-bar war" style="height:1%"></div>
+      <div class="chart-bar war" style="height:1%"></div>
+      <div class="chart-bar war" style="height:39%"></div><!-- Mar 7 -->
+      <div class="chart-bar war" style="height:1%"></div>
+      <div class="chart-bar war" style="height:1%"></div>
+      <div class="chart-bar war" style="height:32%"></div><!-- Mar 10 -->
+      <div class="chart-bar war" style="height:1%"></div>
+      <div class="chart-bar war" style="height:1%"></div>
+      <div class="chart-bar war" style="height:1%"></div>
+      <div class="chart-bar war" style="height:1%"></div>
+      <div class="chart-bar war" style="height:1%"></div>
+      <div class="chart-bar war" style="height:1%"></div>
+      <div class="chart-bar war" style="height:1%"></div>
+      <div class="chart-bar war" style="height:1%"></div>
+      <div class="chart-bar war" style="height:1%"></div>
+      <div class="chart-bar war" style="height:1%"></div>
+      <div class="chart-bar war" style="height:37%"></div><!-- Mar 21 -->
+      <div class="chart-bar war" style="height:1%"></div>
+      <div class="chart-bar war" style="height:1%"></div>
+      <div class="chart-bar war" style="height:15%"></div><!-- Mar 24 sustained -->
+      <div class="chart-bar war" style="height:15%"></div>
+      <div class="chart-bar war" style="height:16%"></div>
+      <div class="chart-bar war" style="height:17%"></div>
+      <div class="chart-bar war" style="height:17%"></div>
+      <div class="chart-bar war" style="height:15%"></div>
+      <div class="chart-bar war" style="height:16%"></div>
+      <div class="chart-bar war" style="height:14%"></div>
+      <div class="chart-bar war" style="height:16%"></div><!-- Apr 1 -->
+      <div class="chart-bar war" style="height:15%"></div>
+      <div class="chart-bar war" style="height:15%"></div>
+      <div class="chart-bar war" style="height:14%"></div>
+      <div class="chart-bar war" style="height:13%"></div>
+      <div class="chart-bar war" style="height:14%"></div>
+    </div>
+    <div class="chart-labels">
+      <span>7 Jan</span>
+      <span>31 Jan ⚡</span>
+      <span>28 Feb 💥 War starts</span>
+      <span>23 Mar</span>
+      <span>7 Apr →</span>
+    </div>
+    <div class="chart-note">Red bars = post-war period. Notable: Jan 31 spike (100) likely related to pre-war tensions. Sustained daily interest of 13-17 from late March onward indicates "new normal" of elevated airfare search demand driven by the conflict.</div>
+  </div>
+
+  <!-- REGIONAL INTEREST -->
+  <div class="region-section">
+    <h2>🌍 Interest by Region — Where Arabic Speakers Are Searching</h2>
+    <div class="region-grid">
+      <div class="region-item top"><span class="name">🇴🇲 Oman</span><span class="value">47</span></div>
+      <div class="region-item top"><span class="name">🇰🇼 Kuwait</span><span class="value">42</span></div>
+      <div class="region-item top"><span class="name">🇪🇬 Egypt</span><span class="value">42</span></div>
+      <div class="region-item"><span class="name">🇯🇴 Jordan</span><span class="value">30</span></div>
+      <div class="region-item"><span class="name">🇸🇦 Saudi Arabia</span><span class="value">29</span></div>
+      <div class="region-item"><span class="name">🇦🇪 UAE</span><span class="value">21</span></div>
+      <div class="region-item"><span class="name">🇶🇦 Qatar</span><span class="value">2</span></div>
+      <div class="region-item"><span class="name">🇱🇾 Libya</span><span class="value">2</span></div>
+      <div class="region-item"><span class="name">🇪🇸 Spain 🌍</span><span class="value">1</span></div>
+      <div class="region-item"><span class="name">🇬🇧 United Kingdom 🌍</span><span class="value">1</span></div>
+      <div class="region-item"><span class="name">🇹🇳 Tunisia</span><span class="value">1</span></div>
+      <div class="region-item"><span class="name">🇩🇪 Germany 🌍</span><span class="value">&lt;1</span></div>
+      <div class="region-item"><span class="name">🇺🇸 United States 🌍</span><span class="value">&lt;1</span></div>
+      <div class="region-item"><span class="name">🇩🇿 Algeria</span><span class="value">&lt;1</span></div>
+      <div class="region-item"><span class="name">🇨🇦 Canada 🌍</span><span class="value">&lt;1</span></div>
+    </div>
+    <div class="chart-note" style="margin-top: 12px;">🌍 = Diaspora countries. Oman leads (likely Omani workers pricing flights), Kuwait high (evacuation/repatriation demand), Egypt strong (massive worker corridor to Gulf).</div>
+  </div>
+
+  <!-- TIME-SENSITIVE ALERTS -->
+  <div class="alerts-section">
+    <h2>🚨 Time-Sensitive Alerts</h2>
+    <div class="alert red">
+      <div class="alert-title">WRITE NOW — أسعار تذاكر الطيران من القاهرة إلى الرياض ذهاب فقط (Breakout)</div>
+      <div class="alert-body">Cairo→Riyadh one-way ticket prices are the #1 breakout query. This is evacuation + worker repatriation demand. Publish an Arabic guide covering current prices, cheapest airlines (Nile Air, Jazeera Airways, flynas), and booking tips NOW.</div>
+    </div>
+    <div class="alert red">
+      <div class="alert-title">WRITE NOW — أسعار تذاكر الطيران للكويت ذهاب فقط (Breakout)</div>
+      <div class="alert-body">Kuwait one-way flight prices = breakout demand. Kuwait airspace has been intermittently closed. Publish a guide on getting to/from Kuwait: which airlines are operating, alternative routing via Oman or Bahrain, current pricing.</div>
+    </div>
+    <div class="alert red">
+      <div class="alert-title">WRITE NOW — أسعار تذاكر الطيران للسعوديه (Breakout)</div>
+      <div class="alert-body">Generic "flight prices to Saudi" breakout reflects broad demand from multiple Arabic-speaking markets. Create a comprehensive Arabic guide on Saudi-bound fares covering all origin corridors.</div>
+    </div>
+    <div class="alert amber">
+      <div class="alert-title">AUDIT — أسعار تذاكر الطيران بسبب الحرب (News-Derived)</div>
+      <div class="alert-body">Arabic media is saturated with war-airfare coverage. Check if Wego's Arabic blog has an up-to-date explainer on why ticket prices are high, what the surcharges are, and when prices might normalize. If not, write one.</div>
+    </div>
+    <div class="alert amber">
+      <div class="alert-title">AUDIT — ارتفاع أسعار الطيران (News-Derived)</div>
+      <div class="alert-body">Rising flight prices is a top news theme in Arabic media. Ensure rahhal.wego.com has a definitive Arabic article positioning Wego as the place to compare and find the best prices during the crisis.</div>
+    </div>
+  </div>
+
+  <!-- PRIORITIZED KEYWORDS LIST -->
+  <div class="keywords-section">
+    <h2>🔑 Prioritized Keywords (20 Keywords)</h2>
+
+    <!-- #1 -->
+    <div class="keyword-card write-now">
+      <div class="rank">1</div>
+      <div class="keyword-content">
+        <div class="keyword-arabic">أسعار تذاكر الطيران من القاهرة إلى الرياض ذهاب فقط</div>
+        <div class="keyword-translit">as'ar tazaker al-tayaran min al-qahira ila al-riyadh zahab faqat</div>
+        <div class="keyword-note">Cairo→Riyadh one-way. Top breakout query. Worker repatriation + Ramadan travel. Massive Egyptian expat demand seeking cheapest one-way fares home or to Saudi.</div>
+        <div class="keyword-meta">
+          <span class="badge breakout">Breakout</span>
+          <span class="badge flights">Flights / Route</span>
+          <span class="badge category">Google Trends</span>
+          <span class="priority write-now">Write Now</span>
+        </div>
+        <div class="regions">Top regions: EG, SA, KW, OM, JO</div>
+      </div>
+    </div>
+
+    <!-- #2 -->
+    <div class="keyword-card write-now">
+      <div class="rank">2</div>
+      <div class="keyword-content">
+        <div class="keyword-arabic">أسعار تذاكر الطيران للسعوديه</div>
+        <div class="keyword-translit">as'ar tazaker al-tayaran lil-saudiyyah</div>
+        <div class="keyword-note">Generic "ticket prices to Saudi Arabia." Breakout demand from multiple Arabic-speaking markets. Captures expats, workers, and Umrah travelers.</div>
+        <div class="keyword-meta">
+          <span class="badge breakout">Breakout</span>
+          <span class="badge flights">Flights / Destination</span>
+          <span class="badge category">Google Trends</span>
+          <span class="priority write-now">Write Now</span>
+        </div>
+        <div class="regions">Top regions: EG, JO, KW, OM</div>
+      </div>
+    </div>
+
+    <!-- #3 -->
+    <div class="keyword-card write-now">
+      <div class="rank">3</div>
+      <div class="keyword-content">
+        <div class="keyword-arabic">أسعار تذاكر الطيران للكويت ذهاب فقط</div>
+        <div class="keyword-translit">as'ar tazaker al-tayaran lil-kuwait zahab faqat</div>
+        <div class="keyword-note">Kuwait one-way tickets. Breakout. Kuwait airspace intermittently closed since Feb 28. Workers and families seeking evacuation routes. High urgency.</div>
+        <div class="keyword-meta">
+          <span class="badge breakout">Breakout</span>
+          <span class="badge crisis">Crisis / Evacuation</span>
+          <span class="badge category">Google Trends</span>
+          <span class="priority write-now">Write Now</span>
+        </div>
+        <div class="regions">Top regions: KW, EG, JO, OM</div>
+      </div>
+    </div>
+
+    <!-- #4 -->
+    <div class="keyword-card write-now">
+      <div class="rank">4</div>
+      <div class="keyword-content">
+        <div class="keyword-arabic">أسعار تذاكر الطيران بسبب الحرب على إيران</div>
+        <div class="keyword-translit">as'ar tazaker al-tayaran bisabab al-harb ala iran</div>
+        <div class="keyword-note">War-contextualized airfare query. Arabic media is saturated with this topic — CNN Arabic, Al Jazeera, An-Nahar all have major pieces. Wego needs a definitive Arabic explainer.</div>
+        <div class="keyword-meta">
+          <span class="badge breakout">Breakout</span>
+          <span class="badge crisis">Crisis / War</span>
+          <span class="badge news-derived">News-Derived</span>
+          <span class="priority write-now">Write Now</span>
+        </div>
+        <div class="regions">Top regions: SA, EG, KW, JO, AE, DE, GB</div>
+      </div>
+    </div>
+
+    <!-- #5 -->
+    <div class="keyword-card audit">
+      <div class="rank">5</div>
+      <div class="keyword-content">
+        <div class="keyword-arabic">ارتفاع أسعار تذاكر الطيران</div>
+        <div class="keyword-translit">irtifa' as'ar tazaker al-tayaran</div>
+        <div class="keyword-note">Generic "rise in ticket prices." Informational intent — Arabic speakers want to understand why prices are up. Explainer content opportunity.</div>
+        <div class="keyword-meta">
+          <span class="badge breakout">Breakout</span>
+          <span class="badge crisis">Crisis / Explainer</span>
+          <span class="badge news-derived">News-Derived</span>
+          <span class="priority audit">Audit</span>
+        </div>
+        <div class="regions">Top regions: EG, SA, KW, JO, AE</div>
+      </div>
+    </div>
+
+    <!-- #6 -->
+    <div class="keyword-card high">
+      <div class="rank">6</div>
+      <div class="keyword-content">
+        <div class="keyword-arabic">أسعار تذاكر الطيران من الرياض إلى القاهرة</div>
+        <div class="keyword-translit">as'ar tazaker al-tayaran min al-riyadh ila al-qahira</div>
+        <div class="keyword-note">Riyadh→Cairo reverse corridor. +180% growth. Egyptian workers returning home from Saudi. Strong booking intent.</div>
+        <div class="keyword-meta">
+          <span class="badge high-growth">+180%</span>
+          <span class="badge flights">Flights / Route</span>
+          <span class="badge category">Google Trends</span>
+          <span class="priority high-priority">High Priority</span>
+        </div>
+        <div class="regions">Top regions: SA, EG</div>
+      </div>
+    </div>
+
+    <!-- #7 -->
+    <div class="keyword-card high">
+      <div class="rank">7</div>
+      <div class="keyword-content">
+        <div class="keyword-arabic">رسوم الوقود على تذاكر الطيران</div>
+        <div class="keyword-translit">rusum al-wuqud ala tazaker al-tayaran</div>
+        <div class="keyword-note">Fuel surcharges on tickets. Arabic media reports 34% surcharge increase. Informational query — perfect for explainer content.</div>
+        <div class="keyword-meta">
+          <span class="badge high-growth">Trending</span>
+          <span class="badge crisis">Crisis / Explainer</span>
+          <span class="badge news-derived">News-Derived</span>
+          <span class="priority high-priority">High Priority</span>
+        </div>
+        <div class="regions">Top regions: SA, EG, AE, KW</div>
+      </div>
+    </div>
+
+    <!-- #8 -->
+    <div class="keyword-card high">
+      <div class="rank">8</div>
+      <div class="keyword-content">
+        <div class="keyword-arabic">كيفية معرفة أسعار تذاكر الطيران</div>
+        <div class="keyword-translit">kayfiyyat ma'rifat as'ar tazaker al-tayaran</div>
+        <div class="keyword-note">"How to find out ticket prices." +120% growth. Users seeking price comparison tools — this is a Wego product play. Direct them to Wego's fare comparison.</div>
+        <div class="keyword-meta">
+          <span class="badge high-growth">+120%</span>
+          <span class="badge product">Wego Product</span>
+          <span class="badge category">Google Trends</span>
+          <span class="priority high-priority">High Priority</span>
+        </div>
+        <div class="regions">Top regions: EG, SA, JO, KW</div>
+      </div>
+    </div>
+
+    <!-- #9 -->
+    <div class="keyword-card high">
+      <div class="rank">9</div>
+      <div class="keyword-content">
+        <div class="keyword-arabic">أرخص أسعار تذاكر الطيران لتركيا</div>
+        <div class="keyword-translit">arkhas as'ar tazaker al-tayaran li-turkiya</div>
+        <div class="keyword-note">Cheapest tickets to Turkey. +110%. Arabic travelers pivoting to Turkey as a non-Gulf alternative destination. Strong booking intent.</div>
+        <div class="keyword-meta">
+          <span class="badge high-growth">+110%</span>
+          <span class="badge destination">Destination / Alternative</span>
+          <span class="badge category">Google Trends</span>
+          <span class="priority high-priority">High Priority</span>
+        </div>
+        <div class="regions">Top regions: EG, SA, JO, KW</div>
+      </div>
+    </div>
+
+    <!-- #10 -->
+    <div class="keyword-card high">
+      <div class="rank">10</div>
+      <div class="keyword-content">
+        <div class="keyword-arabic">أسعار تذاكر الطيران فلاي دبي</div>
+        <div class="keyword-translit">as'ar tazaker al-tayaran flydubai</div>
+        <div class="keyword-note">flydubai ticket prices. +80%. flydubai is a related breakout topic (+250%). Budget carrier demand during crisis — travelers seeking cheapest options from Dubai hub.</div>
+        <div class="keyword-meta">
+          <span class="badge moderate">+80%</span>
+          <span class="badge flights">Flights / Airline</span>
+          <span class="badge category">Google Trends</span>
+          <span class="priority high-priority">High Priority</span>
+        </div>
+        <div class="regions">Top regions: AE, EG, JO, SA</div>
+      </div>
+    </div>
+
+    <!-- #11 -->
+    <div class="keyword-card medium">
+      <div class="rank">11</div>
+      <div class="keyword-content">
+        <div class="keyword-arabic">أرخص أسعار تذاكر الطيران إلى مصر</div>
+        <div class="keyword-translit">arkhas as'ar tazaker al-tayaran ila misr</div>
+        <div class="keyword-note">Cheapest tickets to Egypt. +40%. Expat workers and diaspora seeking affordable routes back to Egypt from Gulf and beyond.</div>
+        <div class="keyword-meta">
+          <span class="badge low">+40%</span>
+          <span class="badge destination">Destination</span>
+          <span class="badge category">Google Trends</span>
+          <span class="priority medium-priority">Medium</span>
+        </div>
+        <div class="regions">Top regions: SA, KW, AE, JO</div>
+      </div>
+    </div>
+
+    <!-- #12 -->
+    <div class="keyword-card medium">
+      <div class="rank">12</div>
+      <div class="keyword-content">
+        <div class="keyword-arabic">أسعار تذاكر الطيران من عمان</div>
+        <div class="keyword-translit">as'ar tazaker al-tayaran min oman</div>
+        <div class="keyword-note">Ticket prices from Oman. Oman leads regional interest (47). Oman Air resumed limited services Apr 1 but many routes still cancelled. High relevance.</div>
+        <div class="keyword-meta">
+          <span class="badge moderate">Trending</span>
+          <span class="badge flights">Flights / Origin</span>
+          <span class="badge news-derived">News-Derived</span>
+          <span class="priority medium-priority">Medium</span>
+        </div>
+        <div class="regions">Top regions: OM</div>
+      </div>
+    </div>
+
+    <!-- #13 -->
+    <div class="keyword-card medium">
+      <div class="rank">13</div>
+      <div class="keyword-content">
+        <div class="keyword-arabic">أسعار تذاكر طيران الجزيرة</div>
+        <div class="keyword-translit">as'ar tazaker tayaran al-jazeera</div>
+        <div class="keyword-note">Jazeera Airways ticket prices. Jazeera Airways is the #1 breakout related topic. Kuwait-based LCC is a key carrier for the Egypt-Kuwait-Saudi corridor.</div>
+        <div class="keyword-meta">
+          <span class="badge breakout">Breakout Topic</span>
+          <span class="badge flights">Flights / Airline</span>
+          <span class="badge news-derived">News-Derived</span>
+          <span class="priority medium-priority">Medium</span>
+        </div>
+        <div class="regions">Top regions: KW, EG, SA</div>
+      </div>
+    </div>
+
+    <!-- #14 -->
+    <div class="keyword-card medium">
+      <div class="rank">14</div>
+      <div class="keyword-content">
+        <div class="keyword-arabic">أسعار تذاكر طيران النيل</div>
+        <div class="keyword-translit">as'ar tazaker tayaran al-nil</div>
+        <div class="keyword-note">Nile Air ticket prices. Nile Air is a breakout related topic — Egyptian LCC serving Cairo-Gulf routes. Important for Egyptian worker segment.</div>
+        <div class="keyword-meta">
+          <span class="badge breakout">Breakout Topic</span>
+          <span class="badge flights">Flights / Airline</span>
+          <span class="badge news-derived">News-Derived</span>
+          <span class="priority medium-priority">Medium</span>
+        </div>
+        <div class="regions">Top regions: EG, SA, KW</div>
+      </div>
+    </div>
+
+    <!-- #15 -->
+    <div class="keyword-card medium">
+      <div class="rank">15</div>
+      <div class="keyword-content">
+        <div class="keyword-arabic">أسعار تذاكر الطيران إلى بورتسودان</div>
+        <div class="keyword-translit">as'ar tazaker al-tayaran ila bort sudan</div>
+        <div class="keyword-note">Ticket prices to Port Sudan. Port Sudan is a breakout topic. Sudan conflict + Iran war spillover creating evacuation demand. Badr Airlines (+3,550%).</div>
+        <div class="keyword-meta">
+          <span class="badge breakout">Breakout Topic</span>
+          <span class="badge crisis">Crisis / Evacuation</span>
+          <span class="badge news-derived">News-Derived</span>
+          <span class="priority medium-priority">Medium</span>
+        </div>
+        <div class="regions">Top regions: SA, EG, SD</div>
+      </div>
+    </div>
+
+    <!-- #16 -->
+    <div class="keyword-card medium">
+      <div class="rank">16</div>
+      <div class="keyword-content">
+        <div class="keyword-arabic">أسعار تذاكر طيران ناس</div>
+        <div class="keyword-translit">as'ar tazaker tayaran nas</div>
+        <div class="keyword-note">Flynas ticket prices. Flynas is a +200% related topic. Saudi LCC — key budget carrier for domestic Saudi and regional Gulf routes.</div>
+        <div class="keyword-meta">
+          <span class="badge high-growth">+200%</span>
+          <span class="badge flights">Flights / Airline</span>
+          <span class="badge news-derived">News-Derived</span>
+          <span class="priority medium-priority">Medium</span>
+        </div>
+        <div class="regions">Top regions: SA, EG</div>
+      </div>
+    </div>
+
+    <!-- #17 -->
+    <div class="keyword-card medium">
+      <div class="rank">17</div>
+      <div class="keyword-content">
+        <div class="keyword-arabic">أسعار تذاكر الطيران إلى صلالة</div>
+        <div class="keyword-translit">as'ar tazaker al-tayaran ila salalah</div>
+        <div class="keyword-note">Tickets to Salalah, Oman. +3,850% in related topics. Salalah emerging as a safe-haven destination for Gulf travelers avoiding conflict zones.</div>
+        <div class="keyword-meta">
+          <span class="badge breakout">+3,850%</span>
+          <span class="badge destination">Destination / Safe Haven</span>
+          <span class="badge news-derived">News-Derived</span>
+          <span class="priority medium-priority">Medium</span>
+        </div>
+        <div class="regions">Top regions: OM, SA, KW</div>
+      </div>
+    </div>
+
+    <!-- #18 -->
+    <div class="keyword-card evergreen">
+      <div class="rank">18</div>
+      <div class="keyword-content">
+        <div class="keyword-arabic">أسعار تذاكر مصر للطيران</div>
+        <div class="keyword-translit">as'ar tazaker misr lil-tayaran</div>
+        <div class="keyword-note">EgyptAir ticket prices. EgyptAir is a +80% related topic. National carrier for the Cairo-Gulf corridor. Major player in current repatriation operations.</div>
+        <div class="keyword-meta">
+          <span class="badge moderate">+80%</span>
+          <span class="badge flights">Flights / Airline</span>
+          <span class="badge news-derived">News-Derived</span>
+          <span class="priority evergreen-priority">Evergreen</span>
+        </div>
+        <div class="regions">Top regions: EG, SA, KW</div>
+      </div>
+    </div>
+
+    <!-- #19 -->
+    <div class="keyword-card evergreen">
+      <div class="rank">19</div>
+      <div class="keyword-content">
+        <div class="keyword-arabic">أسعار تذاكر الطيران إلى تبوك</div>
+        <div class="keyword-translit">as'ar tazaker al-tayaran ila tabuk</div>
+        <div class="keyword-note">Ticket prices to Tabuk, Saudi Arabia. +350% in related topics. Domestic Saudi demand — could be seasonal tourism or military-adjacent travel demand.</div>
+        <div class="keyword-meta">
+          <span class="badge high-growth">+350%</span>
+          <span class="badge destination">Destination</span>
+          <span class="badge news-derived">News-Derived</span>
+          <span class="priority evergreen-priority">Evergreen</span>
+        </div>
+        <div class="regions">Top regions: SA</div>
+      </div>
+    </div>
+
+    <!-- #20 -->
+    <div class="keyword-card evergreen">
+      <div class="rank">20</div>
+      <div class="keyword-content">
+        <div class="keyword-arabic">أسعار تذاكر الطيران إلى لندن</div>
+        <div class="keyword-translit">as'ar tazaker al-tayaran ila landan</div>
+        <div class="keyword-note">Tickets to London. UK is a +50% related topic and shows in regional interest. Arabic diaspora in UK searching for Gulf-London fares. Rerouted flights adding hours and cost.</div>
+        <div class="keyword-meta">
+          <span class="badge low">+50%</span>
+          <span class="badge destination">Destination / Diaspora</span>
+          <span class="badge news-derived">News-Derived</span>
+          <span class="priority evergreen-priority">Evergreen</span>
+        </div>
+        <div class="regions">Top regions: GB, AE, SA, EG</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- THEMATIC CLUSTERS -->
+  <div class="clusters-section">
+    <h2>🧩 Thematic Clusters</h2>
+    <div class="clusters-grid">
+
+      <div class="cluster-card">
+        <div class="cluster-title">🔴 Egypt ↔ Saudi Corridor</div>
+        <div class="cluster-desc">The biggest breakout cluster. Egyptian expats in Saudi + workers seeking one-way fares home. Cairo-Riyadh and Riyadh-Cairo are both surging. Nile Air, EgyptAir, Jazeera Airways are the key carriers.</div>
+        <div class="cluster-tags">
+          <span class="cluster-tag"><span class="arabic-tag">أسعار تذاكر الطيران من القاهرة إلى الرياض ذهاب فقط</span> <span class="growth">Breakout</span></span>
+          <span class="cluster-tag"><span class="arabic-tag">أسعار تذاكر الطيران من الرياض إلى القاهرة</span> <span class="growth">+180%</span></span>
+          <span class="cluster-tag"><span class="arabic-tag">أسعار تذاكر الطيران للسعوديه</span> <span class="growth">Breakout</span></span>
+          <span class="cluster-tag"><span class="arabic-tag">أرخص أسعار تذاكر الطيران إلى مصر</span> <span class="growth">+40%</span></span>
+        </div>
+      </div>
+
+      <div class="cluster-card">
+        <div class="cluster-title">🔴 War Impact & Price Explainers</div>
+        <div class="cluster-desc">Users want to understand WHY prices are high. War context, fuel surcharges, airspace closures. Informational content that positions Wego as a trusted source during crisis.</div>
+        <div class="cluster-tags">
+          <span class="cluster-tag"><span class="arabic-tag">أسعار تذاكر الطيران بسبب الحرب على إيران</span> <span class="growth">Breakout</span></span>
+          <span class="cluster-tag"><span class="arabic-tag">ارتفاع أسعار تذاكر الطيران</span> <span class="growth">Breakout</span></span>
+          <span class="cluster-tag"><span class="arabic-tag">رسوم الوقود على تذاكر الطيران</span> <span class="growth">Trending</span></span>
+          <span class="cluster-tag"><span class="arabic-tag">كيفية معرفة أسعار تذاكر الطيران</span> <span class="growth">+120%</span></span>
+        </div>
+      </div>
+
+      <div class="cluster-card">
+        <div class="cluster-title">🟡 Gulf Evacuation & Crisis Routes</div>
+        <div class="cluster-desc">Kuwait one-way, Oman flights, Sudan evacuations. People trying to leave conflict-adjacent areas. Badr Airlines, Yemen Airways breakout reflect crisis corridor demand.</div>
+        <div class="cluster-tags">
+          <span class="cluster-tag"><span class="arabic-tag">أسعار تذاكر الطيران للكويت ذهاب فقط</span> <span class="growth">Breakout</span></span>
+          <span class="cluster-tag"><span class="arabic-tag">أسعار تذاكر الطيران من عمان</span> <span class="growth">Trending</span></span>
+          <span class="cluster-tag"><span class="arabic-tag">أسعار تذاكر الطيران إلى بورتسودان</span> <span class="growth">Breakout</span></span>
+          <span class="cluster-tag"><span class="arabic-tag">أسعار تذاكر الطيران إلى صلالة</span> <span class="growth">+3,850%</span></span>
+        </div>
+      </div>
+
+      <div class="cluster-card">
+        <div class="cluster-title">🟡 Budget Airline Pricing</div>
+        <div class="cluster-desc">Arabic speakers seeking cheapest options by airline brand. flydubai, Flynas, Jazeera Airways, Nile Air — all budget carriers with strong breakout/growth signals.</div>
+        <div class="cluster-tags">
+          <span class="cluster-tag"><span class="arabic-tag">أسعار تذاكر الطيران فلاي دبي</span> <span class="growth">+80%</span></span>
+          <span class="cluster-tag"><span class="arabic-tag">أسعار تذاكر طيران ناس</span> <span class="growth">+200%</span></span>
+          <span class="cluster-tag"><span class="arabic-tag">أسعار تذاكر طيران الجزيرة</span> <span class="growth">Breakout</span></span>
+          <span class="cluster-tag"><span class="arabic-tag">أسعار تذاكر مصر للطيران</span> <span class="growth">+80%</span></span>
+          <span class="cluster-tag"><span class="arabic-tag">أسعار تذاكر طيران النيل</span> <span class="growth">Breakout</span></span>
+        </div>
+      </div>
+
+      <div class="cluster-card">
+        <div class="cluster-title">🟢 Alternative Destinations</div>
+        <div class="cluster-desc">Travelers pivoting away from Gulf hubs to safer/cheaper alternatives. Turkey is the top alternative destination. UK and Tabuk also emerging.</div>
+        <div class="cluster-tags">
+          <span class="cluster-tag"><span class="arabic-tag">أرخص أسعار تذاكر الطيران لتركيا</span> <span class="growth">+110%</span></span>
+          <span class="cluster-tag"><span class="arabic-tag">أسعار تذاكر الطيران إلى لندن</span> <span class="growth">+50%</span></span>
+          <span class="cluster-tag"><span class="arabic-tag">أسعار تذاكر الطيران إلى تبوك</span> <span class="growth">+350%</span></span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <p><strong>Data Source:</strong> Google Trends (trends.google.com) — Past 90 days, Worldwide, Web Search, Arabic interface (hl=ar/en)</p>
+    <p><strong>Research Date:</strong> 7 April 2026 &nbsp;|&nbsp; <strong>Scope:</strong> Arabic-language queries worldwide (MENA + diaspora)</p>
+    <p><strong>Focus:</strong> أسعار تذاكر الطيران (airline ticket prices) and long-tail variations in the context of the U.S.-Iran war</p>
+    <p style="margin-top: 8px; color: #404050;">Prepared for the Wego editorial team &nbsp;|&nbsp; Keywords in Arabic script with Latin transliterations</p>
+  </div>
+
+</div>
+</body>
+</html>
